@@ -30,17 +30,16 @@ OUTPUT = ROOT / "qwen_neuron_linkedin_carousel.pdf"
 W, H = 1080, 1350
 MARGIN = 72
 CONTENT_W = W - 2 * MARGIN
-CONTENT_BOTTOM = 1244  # keep clear of the footer rule
+CONTENT_BOTTOM = 1238  # keep clear of the footer rule
 
 BG = HexColor("#121212")
 CARD = HexColor("#1c1c1c")
 INSET = HexColor("#161616")
 LINE = HexColor("#2a2a2a")
 ORANGE = HexColor("#f97316")
-WHITE = HexColor("#f5f5f5")
-BODY = HexColor("#c8c8c8")
-MUTED = HexColor("#a3a3a3")
-DIM = HexColor("#737373")
+WHITE = HexColor("#ffffff")      # titles and key figures
+BODY = HexColor("#f5f5f5")       # body copy (was #c8c8c8)
+MUTED = HexColor("#d4d4d4")      # secondary text (was #a3a3a3 / #737373)
 INK = HexColor("#121212")
 
 # Measured with this app's settings: prepend_bos=False, score = max hook_post
@@ -56,42 +55,32 @@ MEASURED: dict | None = {
 }
 
 
-def _first_font(*paths: str) -> str:
-    for path in paths:
-        if Path(path).is_file():
-            return path
-    raise FileNotFoundError("None of these fonts exist: " + ", ".join(paths))
+FONT_DIR = Path(__file__).resolve().parent / "fonts"
 
 
 def register_fonts() -> None:
+    """Static faces built by ``make_fonts.py``.
+
+    ReportLab names are roles:
+      Display / Display-Bold  Playpen Sans  - slide titles, cover title, big "Paris", card titles
+      Sans-*                  Google Sans Flex - body, labels, header, footer, stats, steps
+      Mono / Mono-Medium      JetBrains Mono - code blocks (page 4) and the prompt line (page 5)
+    """
     faces = {
-        "Inter": _first_font(
-            "/usr/share/fonts/truetype/macos/Inter-Regular.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        ),
-        "Inter-Medium": _first_font(
-            "/usr/share/fonts/truetype/macos/Inter-Medium.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-        ),
-        "Inter-Semibold": _first_font(
-            "/usr/share/fonts/truetype/macos/Inter-SemiBold.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        ),
-        "Inter-Bold": _first_font(
-            "/usr/share/fonts/truetype/macos/Inter-Bold.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        ),
-        "Mono": _first_font(
-            "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Regular.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
-        ),
-        "Mono-Medium": _first_font(
-            "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Medium.ttf",
-            "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
-        ),
+        "Display": "PlaypenSans-SemiBold.ttf",
+        "Display-Bold": "PlaypenSans-Bold.ttf",
+        "Sans": "GoogleSansFlex-Regular.ttf",
+        "Sans-Medium": "GoogleSansFlex-Medium.ttf",
+        "Sans-Semibold": "GoogleSansFlex-SemiBold.ttf",
+        "Sans-Bold": "GoogleSansFlex-Bold.ttf",
+        "Mono": "JetBrainsMono-Regular.ttf",
+        "Mono-Medium": "JetBrainsMono-Medium.ttf",
     }
-    for name, path in faces.items():
-        pdfmetrics.registerFont(TTFont(name, path))
+    for name, filename in faces.items():
+        path = FONT_DIR / filename
+        if not path.is_file():
+            raise FileNotFoundError(f"{path} missing. Run python scripts/make_fonts.py")
+        pdfmetrics.registerFont(TTFont(name, str(path)))
 
 
 def wrap(text: str, font: str, size: float, width: float) -> list[str]:
@@ -133,7 +122,7 @@ class Page:
         self.c = pdf
         self.number = number
         self.total = total
-        self.y = 112
+        self.y = 124
         self._chrome()
 
     def _chrome(self) -> None:
@@ -141,27 +130,27 @@ class Page:
         c.setFillColor(BG)
         c.rect(0, 0, W, H, fill=1, stroke=0)
         star_cy = H - 48
-        draw_star(c, 86, star_cy, 8)
+        draw_star(c, 90, star_cy, 12)
         c.setFillColor(ORANGE)
-        c.setFont("Inter-Semibold", 15)
-        c.drawString(104, star_cy - 5, "Mech Interp")
-        left = 104 + pdfmetrics.stringWidth("Mech Interp", "Inter-Semibold", 15)
+        c.setFont("Sans-Bold", 22)
+        c.drawString(114, star_cy - 8, "Mech Interp")
+        left = 114 + pdfmetrics.stringWidth("Mech Interp", "Sans-Bold", 22)
         c.setFillColor(WHITE)
-        c.setFont("Inter", 15)
-        c.drawString(left, star_cy - 5, "   ·   Qwen Neuron Inspector")
+        c.setFont("Sans-Medium", 22)
+        c.drawString(left, star_cy - 8, "   ·   Qwen Neuron Inspector")
         label = f"{self.number:02d}"
         c.setFillColor(ORANGE)
-        c.setFont("Inter-Semibold", 15)
-        label_w = pdfmetrics.stringWidth(label, "Inter-Semibold", 15)
-        c.drawString(W - MARGIN - label_w, star_cy - 5, label)
+        c.setFont("Sans-Bold", 24)
+        label_w = pdfmetrics.stringWidth(label, "Sans-Bold", 24)
+        c.drawString(W - MARGIN - label_w, star_cy - 8, label)
         dim = f"  /  {self.total:02d}"
         c.setStrokeColor(LINE)
         c.setLineWidth(1)
-        c.line(MARGIN, H - 84, W - MARGIN, H - 84)
+        c.line(MARGIN, H - 92, W - MARGIN, H - 92)
         c.line(MARGIN, 78, W - MARGIN, 78)
         c.setFillColor(MUTED)
-        c.setFont("Inter", 13)
-        c.drawString(MARGIN, 46, "@realeddiebee   ·   eddieotudor.com")
+        c.setFont("Sans-Medium", 21)
+        c.drawString(MARGIN, 40, "@realeddiebee   ·   eddieotudor.com")
 
     def gap(self, amount: float) -> None:
         self.y += amount
@@ -242,83 +231,94 @@ class Page:
             raise RuntimeError(f"Page {self.number} overflowed to y={self.y:.0f}")
 
 
+LABEL = 19        # orange section labels (was 13)
+TITLE = 46        # slide titles (was 36)
+
+
+def _label(page: Page, value: str) -> None:
+    page.tracked(value, "Sans-Semibold", LABEL, ORANGE, 2.2)
+
+
 def _stat_card(page: Page, left: float, top: float, width: float, height: float, number: str, label: str) -> None:
     page.round_rect(top, height, CARD, left=left, width=width)
     c = page.c
     c.setFillColor(ORANGE)
-    c.setFont("Inter-Bold", 36)
-    c.drawString(left + 24, H - top - 62, number)
-    c.setFillColor(MUTED)
-    c.setFont("Inter-Medium", 14)
-    c.drawString(left + 24, H - top - height + 32, label)
+    c.setFont("Sans-Bold", 60)
+    c.drawString(left + 26, H - top - 96, number)
+    c.setFillColor(WHITE)
+    c.setFont("Sans-Medium", 30)
+    c.drawString(left + 26, H - top - height + 48, label)
 
 
 def page_cover(pdf: canvas.Canvas) -> None:
     page = Page(pdf, 1)
     page.gap(48)
-    page.tracked("MECHANISTIC INTERPRETABILITY", "Inter-Semibold", 13, ORANGE, 1.8)
+    _label(page, "MECHANISTIC INTERPRETABILITY")
     page.gap(28)
     for line in ("Qwen", "Neuron", "Inspector"):
-        page.text(line, "Inter-Bold", 84, WHITE)
+        page.text(line, "Display-Bold", 92, WHITE)
         page.gap(6)
     page.gap(18)
     page.rule(112, 6)
-    page.gap(28)
+    page.gap(40)
     page.paragraph(
         "Which MLP neurons fire when a 0.5B model predicts the next token. One prompt. One forward pass. A free CPU.",
-        "Inter",
-        22,
-        BODY,
-        width=780,
-        leading=32,
+        "Sans-Medium",
+        38,
+        WHITE,
+        width=CONTENT_W,
+        leading=54,
     )
-    page.gap(28)
-    page.text("TransformerLens   ·   ARENA Chapter 1   ·   LearnMechInterp", "Inter", 14, DIM)
-    stats_top = 900
-    card_h = 168
+    page.gap(34)
+    page.text("TransformerLens   ·   ARENA Chapter 1   ·   LearnMechInterp", "Sans-Medium", 25, MUTED)
+    card_h = 220
+    stats_top = CONTENT_BOTTOM - card_h - 10
     gap = 16
     card_w = (CONTENT_W - 2 * gap) / 3
     stats = (("24", "Layers"), ("4,864", "MLP neurons"), ("float16", "CPU load"))
     for index, (number, label) in enumerate(stats):
         _stat_card(page, MARGIN + index * (card_w + gap), stats_top, card_w, card_h, number, label)
+    assert page.y < stats_top - 24, f"cover text runs into stat cards ({page.y:.0f} vs {stats_top})"
     page.y = stats_top + card_h
     page.finish()
 
 
 def _numbered_block(page: Page, index: str, title: str, body: str) -> None:
-    page.ensure_room(168)
+    size, leading = 27, 39
+    text_w = CONTENT_W - 120
+    lines = wrap(body, "Sans-Medium", size, text_w)
+    height = 88 + leading * len(lines) - (leading - size) + 28
+    page.ensure_room(height + 14)
     top = page.y
-    height = 156
     page.round_rect(top, height, CARD)
     c = page.c
     c.setFillColor(ORANGE)
-    c.setFont("Inter-Bold", 22)
-    c.drawString(MARGIN + 28, H - top - 42, index)
+    c.setFont("Sans-Bold", 32)
+    c.drawString(MARGIN + 28, H - top - 54, index)
     c.setFillColor(WHITE)
-    c.setFont("Inter-Semibold", 20)
-    c.drawString(MARGIN + 92, H - top - 42, title)
-    text_top = top + 64
+    c.setFont("Display-Bold", 32)
+    c.drawString(MARGIN + 92, H - top - 54, title)
     saved = page.y
-    page.y = text_top
-    page.paragraph(body, "Inter", 16, BODY, width=CONTENT_W - 150, leading=23, x=MARGIN + 92)
+    page.y = top + 78
+    page.paragraph(body, "Sans-Medium", size, BODY, width=text_w, leading=leading, x=MARGIN + 92)
     page.y = saved + height + 14
 
 
 def page_why(pdf: canvas.Canvas) -> None:
     page = Page(pdf, 2)
     page.gap(18)
-    page.tracked("WHY", "Inter-Semibold", 13, ORANGE, 1.8)
+    _label(page, "WHY")
     page.gap(16)
-    page.text("The activation is the measurement.", "Inter-Bold", 36, WHITE)
-    page.gap(14)
+    page.text("The activation is the measurement.", "Display-Bold", TITLE, WHITE)
+    page.gap(22)
     page.paragraph(
         "Weights are a hypothesis. hook_post is the reading you can check on this prompt.",
-        "Inter",
-        18,
+        "Sans-Medium",
+        28,
         MUTED,
-        leading=26,
+        leading=40,
     )
-    page.gap(22)
+    page.gap(24)
     _numbered_block(
         page,
         "01",
@@ -337,26 +337,30 @@ def page_why(pdf: canvas.Canvas) -> None:
         "Practice where it fits",
         "ARENA Chapter 1 teaches the hook. LearnMechInterp is where you go when one spike is not yet a feature. A 0.5B model is small enough to run while you learn the difference.",
     )
-    page.ensure_room(132)
+    height = 176
+    page.ensure_room(height)
     top = page.y
-    page.round_rect(top, 118, CARD)
+    page.round_rect(top, height, CARD)
     c = page.c
     c.setFillColor(ORANGE)
-    c.roundRect(MARGIN + 10, H - top - 102, 4, 86, 2, stroke=0, fill=1)
+    c.roundRect(MARGIN + 12, H - top - height + 20, 5, height - 40, 2, stroke=0, fill=1)
     c.setFillColor(WHITE)
-    c.setFont("Inter-Semibold", 18)
-    c.drawString(MARGIN + 28, H - top - 46, "Logits tell you what was said.")
+    c.setFont("Display-Bold", 32)
+    c.drawString(MARGIN + 38, H - top - 68, "Logits tell you what was said.")
     c.setFillColor(BODY)
-    c.setFont("Inter", 16)
-    c.drawString(MARGIN + 28, H - top - 78, "Neurons tell you which coordinates moved when it was said.")
-    page.y = top + 118
+    c.setFont("Sans-Medium", 26)
+    c.drawString(MARGIN + 38, H - top - 122, "Neurons tell you which coordinates moved when it was said.")
+    page.y = top + height
     page.finish()
 
 
 def _quad(page: Page, cards: list[tuple[str, str, str]]) -> None:
     gap = 16
     card_w = (CONTENT_W - gap) / 2
-    card_h = 214
+    size, leading = 26, 37
+    text_w = card_w - 56
+    most = max(len(wrap(body, "Sans-Medium", size, text_w)) for _, _, body in cards)
+    card_h = 120 + leading * most - (leading - size) + 30
     top0 = page.y
     for index, (kicker, title, body) in enumerate(cards):
         column = index % 2
@@ -366,14 +370,14 @@ def _quad(page: Page, cards: list[tuple[str, str, str]]) -> None:
         page.round_rect(top, card_h, CARD, left=left, width=card_w)
         c = page.c
         c.setFillColor(ORANGE)
-        c.setFont("Inter-Semibold", 13)
-        c.drawString(left + 24, H - top - 36, kicker)
+        c.setFont("Sans-Semibold", 20)
+        c.drawString(left + 28, H - top - 46, kicker)
         c.setFillColor(WHITE)
-        c.setFont("Inter-Semibold", 22)
-        c.drawString(left + 24, H - top - 72, title)
+        c.setFont("Display-Bold", 34)
+        c.drawString(left + 28, H - top - 94, title)
         saved = page.y
-        page.y = top + 92
-        page.paragraph(body, "Inter", 15, BODY, width=card_w - 56, leading=22, x=left + 28)
+        page.y = top + 120
+        page.paragraph(body, "Sans-Medium", size, BODY, width=text_w, leading=leading, x=left + 28)
         page.y = saved
     page.y = top0 + 2 * card_h + gap
 
@@ -381,10 +385,10 @@ def _quad(page: Page, cards: list[tuple[str, str, str]]) -> None:
 def page_what(pdf: canvas.Canvas) -> None:
     page = Page(pdf, 3)
     page.gap(18)
-    page.tracked("OUTPUTS", "Inter-Semibold", 13, ORANGE, 1.8)
+    _label(page, "OUTPUTS")
     page.gap(16)
-    page.text("Four things. One forward pass.", "Inter-Bold", 36, WHITE)
-    page.gap(26)
+    page.text("Four things. One forward pass.", "Display-Bold", TITLE, WHITE)
+    page.gap(28)
     _quad(
         page,
         [
@@ -410,51 +414,56 @@ def page_what(pdf: canvas.Canvas) -> None:
             ),
         ],
     )
-    page.gap(22)
+    page.gap(34)
     page.paragraph(
         "Nothing on this page is a circuit diagram. It is the measurement ARENA Chapter 1 asks you to make before the diagram.",
-        "Inter",
-        16,
+        "Sans-Medium",
+        27,
         MUTED,
-        leading=24,
+        leading=39,
     )
     page.finish()
 
 
+CODE_SIZE, CODE_LEAD = 20, 26
+PROSE_SIZE, PROSE_LEAD = 22, 29
+
+
 def _step_card(page: Page, index: str, title: str, lines: list[str], prose: str) -> None:
-    prose_width = CONTENT_W - 80
-    prose_lines = wrap(prose, "Inter", 14, prose_width)
-    inset_h = 26 + 18 * len(lines)
-    height = 54 + inset_h + 14 + 20 * max(1, len(prose_lines)) + 18
-    page.ensure_room(height + 12)
+    prose_width = CONTENT_W - 72
+    prose_lines = wrap(prose, "Sans-Medium", PROSE_SIZE, prose_width)
+    inset_h = 26 + CODE_LEAD * len(lines) - (CODE_LEAD - CODE_SIZE)
+    head = 52
+    height = head + inset_h + 16 + PROSE_LEAD * len(prose_lines) - (PROSE_LEAD - PROSE_SIZE) + 18
+    page.ensure_room(height)
     top = page.y
     page.round_rect(top, height, CARD)
     c = page.c
     c.setFillColor(ORANGE)
-    c.setFont("Inter-Bold", 18)
+    c.setFont("Sans-Bold", 28)
     c.drawString(MARGIN + 24, H - top - 36, index)
     c.setFillColor(WHITE)
-    c.setFont("Inter-Semibold", 18)
-    c.drawString(MARGIN + 72, H - top - 36, title)
-    inset_top = top + 54
+    c.setFont("Display-Bold", 28)
+    c.drawString(MARGIN + 82, H - top - 36, title)
+    inset_top = top + head
     page.round_rect(inset_top, inset_h, INSET, radius=10, left=MARGIN + 24, width=CONTENT_W - 48, stroke=None)
-    c.setFillColor(HexColor("#e7e5e4"))
-    c.setFont("Mono", 13)
+    c.setFillColor(WHITE)
+    c.setFont("Mono-Medium", CODE_SIZE)
     for offset, line in enumerate(lines):
-        c.drawString(MARGIN + 40, H - inset_top - 28 - offset * 18, line)
+        c.drawString(MARGIN + 40, H - inset_top - 13 - CODE_SIZE - offset * CODE_LEAD, line)
     saved = page.y
-    page.y = inset_top + inset_h + 16
-    page.paragraph(prose, "Inter", 14, MUTED, width=prose_width, leading=20, x=MARGIN + 36)
-    page.y = saved + height + 12
+    page.y = inset_top + inset_h + 14
+    page.paragraph(prose, "Sans-Medium", PROSE_SIZE, BODY, width=prose_width, leading=PROSE_LEAD, x=MARGIN + 36)
+    page.y = saved + height + 10
 
 
 def page_how(pdf: canvas.Canvas) -> None:
     page = Page(pdf, 4)
-    page.gap(12)
-    page.tracked("METHOD", "Inter-Semibold", 13, ORANGE, 1.8)
-    page.gap(12)
-    page.text("From prompt to plot.", "Inter-Bold", 36, WHITE)
-    page.gap(16)
+    page.gap(8)
+    _label(page, "METHOD")
+    page.gap(10)
+    page.text("From prompt to plot.", "Display-Bold", TITLE, WHITE)
+    page.gap(14)
     _step_card(
         page,
         "01",
@@ -511,25 +520,25 @@ def _is_paris(token: str) -> bool:
 def page_example(pdf: canvas.Canvas, measured: dict | None) -> None:
     page = Page(pdf, 5)
     page.gap(16)
-    page.tracked("IN PRACTICE", "Inter-Semibold", 13, ORANGE, 1.8)
+    _label(page, "IN PRACTICE")
     page.gap(14)
-    page.text("One prompt. Read it slowly.", "Inter-Bold", 36, WHITE)
-    page.gap(18)
+    page.text("One prompt. Read it slowly.", "Display-Bold", TITLE, WHITE)
+    page.gap(20)
 
-    hero_h = 292
+    hero_h = 390
     page.ensure_room(hero_h)
     top = page.y
     page.round_rect(top, hero_h, CARD)
     c = page.c
     c.setFillColor(ORANGE)
-    c.setFont("Inter-Semibold", 12)
-    c.drawString(MARGIN + 32, H - top - 36, "PROMPT")
+    c.setFont("Sans-Semibold", 19)
+    c.drawString(MARGIN + 32, H - top - 44, "PROMPT")
     c.setFillColor(WHITE)
-    c.setFont("Mono-Medium", 26)
-    c.drawString(MARGIN + 32, H - top - 78, "The capital of France is")
+    c.setFont("Mono-Medium", 40)
+    c.drawString(MARGIN + 32, H - top - 100, "The capital of France is")
     c.setStrokeColor(LINE)
     c.setLineWidth(1)
-    c.line(MARGIN + 32, H - top - 108, W - MARGIN - 32, H - top - 108)
+    c.line(MARGIN + 32, H - top - 136, W - MARGIN - 32, H - top - 136)
 
     top_token = None
     probability = None
@@ -538,21 +547,21 @@ def page_example(pdf: canvas.Canvas, measured: dict | None) -> None:
         probability = measured.get("top_probability")
     showed_model = bool(top_token) and _is_paris(top_token)
     c.setFillColor(ORANGE)
-    c.setFont("Inter-Semibold", 12)
+    c.setFont("Sans-Semibold", 19)
     label = "MODEL COMPLETION" if showed_model else "COMPLETION TO CHECK"
-    c.drawString(MARGIN + 32, H - top - 142, label)
+    c.drawString(MARGIN + 32, H - top - 182, label)
     c.setFillColor(ORANGE)
-    c.setFont("Inter-Bold", 64)
-    c.drawString(MARGIN + 32, H - top - 214, "Paris")
-    c.setFillColor(MUTED)
-    c.setFont("Inter", 15)
+    c.setFont("Display-Bold", 104)
+    c.drawString(MARGIN + 32, H - top - 285, "Paris")
+    c.setFillColor(WHITE)
+    c.setFont("Sans-Medium", 28)
     if showed_model and isinstance(probability, (int, float)):
         detail = f"Top token on this checkpoint  ·  {probability * 100:.2f}% probability"
     elif top_token:
         detail = f"This checkpoint's top token was {top_token.strip()!r}. Check the probability list before you rename a neuron."
     else:
         detail = "Confirm it in the probability list. If another token ranks first, believe the list."
-    c.drawString(MARGIN + 32, H - top - 252, detail[:110])
+    c.drawString(MARGIN + 32, H - top - 340, detail[:110])
     page.y = top + hero_h + 16
 
     rules = [
@@ -562,37 +571,42 @@ def page_example(pdf: canvas.Canvas, measured: dict | None) -> None:
     ]
     gap = 14
     card_w = (CONTENT_W - 2 * gap) / 3
-    card_h = 168
+    size, leading = 24, 33
+    text_w = card_w - 40
+    most = max(len(wrap(body, "Sans-Medium", size, text_w)) for _, _, body in rules)
+    card_h = 112 + leading * most - (leading - size) + 24
     page.ensure_room(card_h)
     top = page.y
     for index, (num, title, body) in enumerate(rules):
         left = MARGIN + index * (card_w + gap)
         page.round_rect(top, card_h, CARD, left=left, width=card_w)
         c.setFillColor(ORANGE)
-        c.setFont("Inter-Bold", 16)
-        c.drawString(left + 20, H - top - 36, num)
+        c.setFont("Sans-Bold", 24)
+        c.drawString(left + 20, H - top - 40, num)
         c.setFillColor(WHITE)
-        c.setFont("Inter-Semibold", 16)
-        c.drawString(left + 20, H - top - 66, title)
+        c.setFont("Display-Bold", 26)
+        assert pdfmetrics.stringWidth(title, "Sans-Semibold", 26) <= text_w
+        c.drawString(left + 20, H - top - 78, title)
         saved = page.y
-        page.y = top + 86
-        page.paragraph(body, "Inter", 13, BODY, width=card_w - 44, leading=18, x=left + 22)
+        page.y = top + 100
+        page.paragraph(body, "Sans-Medium", size, BODY, width=text_w, leading=leading, x=left + 20)
         page.y = saved
     page.y = top + card_h + 16
 
     lines = list(measured.get("lines") or []) if measured else []
     if lines:
-        strip_h = 36 + 22 * len(lines)
+        lead = 40
+        strip_h = 72 + lead * len(lines) - 4
         page.ensure_room(strip_h)
         strip_top = page.y
         page.round_rect(strip_top, strip_h, CARD)
         c.setFillColor(ORANGE)
-        c.setFont("Inter-Semibold", 12)
-        c.drawString(MARGIN + 24, H - strip_top - 26, "MEASURED ON QWEN2.5-0.5B")
+        c.setFont("Sans-Semibold", 19)
+        c.drawString(MARGIN + 28, H - strip_top - 40, "MEASURED ON QWEN2.5-0.5B")
         c.setFillColor(WHITE)
-        c.setFont("Inter", 15)
+        c.setFont("Sans-Medium", 28)
         for offset, line in enumerate(lines):
-            c.drawString(MARGIN + 24, H - strip_top - 52 - offset * 22, line)
+            c.drawString(MARGIN + 28, H - strip_top - 90 - offset * lead, line)
         page.y = strip_top + strip_h
     page.finish()
 
@@ -600,10 +614,10 @@ def page_example(pdf: canvas.Canvas, measured: dict | None) -> None:
 def page_cta(pdf: canvas.Canvas) -> None:
     page = Page(pdf, 6)
     page.gap(16)
-    page.tracked("RUN IT", "Inter-Semibold", 13, ORANGE, 1.8)
+    _label(page, "RUN IT")
     page.gap(14)
-    page.text("Same prompt. Your machine.", "Inter-Bold", 36, WHITE)
-    page.gap(18)
+    page.text("Same prompt. Your machine.", "Display-Bold", TITLE, WHITE)
+    page.gap(20)
 
     steps = [
         ("01", "Create a Hugging Face Space. SDK Gradio, hardware CPU basic. Push this repo. app.py is the entry point."),
@@ -611,26 +625,27 @@ def page_cta(pdf: canvas.Canvas) -> None:
         ("03", "Leave the prompt as “The capital of France is”. Top-k 10. Heatmap layer 20. Inspect."),
         ("04", "Read the prediction, then the table, then the heatmap. In that order."),
     ]
-    text_width = CONTENT_W - 130
+    size, leading = 28, 40
+    text_width = CONTENT_W - 110
     for number, body in steps:
-        lines = wrap(body, "Inter", 15, text_width)
-        height = 22 + 22 * len(lines) + 18
+        lines = wrap(body, "Sans-Medium", size, text_width)
+        height = 32 + leading * len(lines) - (leading - size) + 32
         page.ensure_room(height + 12)
         top = page.y
         page.round_rect(top, height, CARD, radius=14)
         c = page.c
         c.setFillColor(ORANGE)
-        c.setFont("Inter-Bold", 16)
-        c.drawString(MARGIN + 22, H - top - 28 - (11 if len(lines) > 1 else 0), number)
+        c.setFont("Sans-Bold", 32)
+        c.drawString(MARGIN + 24, H - top - 32 - 28, number)
         saved = page.y
-        page.y = top + 18
-        page.paragraph(body, "Inter", 15, BODY, width=text_width, leading=22, x=MARGIN + 72)
+        page.y = top + 32
+        page.paragraph(body, "Sans-Medium", size, BODY, width=text_width, leading=leading, x=MARGIN + 82)
         page.y = saved + height + 12
 
     page.gap(6)
     gap = 16
     card_w = (CONTENT_W - gap) / 2
-    card_h = 108
+    card_h = 140
     page.ensure_room(card_h)
     top = page.y
     links = (
@@ -642,22 +657,26 @@ def page_cta(pdf: canvas.Canvas) -> None:
         left = MARGIN + index * (card_w + gap)
         page.round_rect(top, card_h, CARD, left=left, width=card_w)
         c.setFillColor(ORANGE)
-        c.setFont("Inter-Semibold", 12)
-        c.drawString(left + 22, H - top - 40, label)
+        c.setFont("Sans-Semibold", 20)
+        c.drawString(left + 24, H - top - 48, label)
         c.setFillColor(WHITE)
-        c.setFont("Inter-Semibold", 18)
-        c.drawString(left + 22, H - top - 72, url)
-    page.y = top + card_h + 18
+        c.setFont("Sans-Semibold", 30)
+        assert pdfmetrics.stringWidth(url, "Sans-Semibold", 30) <= card_w - 48
+        c.drawString(left + 24, H - top - 100, url)
+    page.y = top + card_h + 16
 
-    page.ensure_room(92)
+    cta_h = 132
+    page.ensure_room(cta_h)
     top = page.y
-    page.round_rect(top, 84, ORANGE, radius=16, stroke=None)
+    page.round_rect(top, cta_h, ORANGE, radius=16, stroke=None)
     c.setFillColor(INK)
-    c.setFont("Inter-Bold", 22)
-    c.drawString(MARGIN + 28, H - top - 38, "eddieotudor.com")
-    c.setFont("Inter-Medium", 14)
-    c.drawString(MARGIN + 28, H - top - 64, "@realeddiebee    ·    github.com/eddieabasi/qwen-neuron-inspector")
-    page.y = top + 84
+    c.setFont("Sans-Bold", 42)
+    c.drawString(MARGIN + 30, H - top - 60, "eddieotudor.com")
+    c.setFont("Sans-Semibold", 22)
+    sub = "@realeddiebee    ·    github.com/eddieabasi/qwen-neuron-inspector"
+    assert pdfmetrics.stringWidth(sub, "Sans-Semibold", 22) <= CONTENT_W - 60
+    c.drawString(MARGIN + 30, H - top - 104, sub)
+    page.y = top + cta_h
     page.finish()
 
 

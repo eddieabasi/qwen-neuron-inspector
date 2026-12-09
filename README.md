@@ -88,14 +88,26 @@ On `Qwen/Qwen2.5-0.5B`, float16, `prepend_bos=False`, prompt `The capital of Fra
 
 Same prompt, two different coordinates. Re-run it in the app before you treat either index as stable across code changes. Ranking here is max-over-positions, not a causal effect.
 
-## Regenerate the carousel
+## Carousel
 
-`qwen_neuron_linkedin_carousel.pdf` is the 6-page LinkedIn document (1080×1350). The script that draws it is `scripts/build_carousel.py`. It needs `reportlab`, which is not an app dependency.
+`qwen_neuron_linkedin_carousel.pdf` is the 6-page LinkedIn document (1080×1350). Titles are Playpen Sans, body text is Google Sans Flex, and code is JetBrains Mono. Inter is shipped as a static face as well. All four families are the SIL Open Font License cuts from [google/fonts](https://github.com/google/fonts) (`ofl/playpensans`, `ofl/googlesansflex`, `ofl/jetbrainsmono`, `ofl/inter`). Each family's `OFL.txt` is copied to `scripts/fonts/` as `OFL-PlaypenSans.txt`, `OFL-GoogleSansFlex.txt`, `OFL-JetBrainsMono.txt`, and `OFL-Inter.txt`. The static instances used by the PDF sit next to those licenses.
+
+Previews rendered from that PDF:
+
+- `carousel-previews/page-1.png` … `page-6.png` (1800 px wide)
+- `carousel-previews/phone-page-1.png` … `phone-page-6.png` (390 px wide)
+
+Rebuilding is optional and is not part of the Space install. `requirements.txt` stays limited to the app. The draw tools are in `requirements-dev.txt`: `reportlab` (the PDF), `fonttools` (static instances of the variable fonts), and `pymupdf` (the PNG previews).
 
 ```bash
-pip install reportlab
+pip install -r requirements-dev.txt
+# Only if you intend to replace the committed static faces in scripts/fonts/.
+python scripts/make_fonts.py
 python scripts/build_carousel.py
+python scripts/render_previews.py
 ```
+
+`make_fonts.py` uses a variable font already on the machine when it finds one (`/usr/share/fonts/truetype/sand-box/google/...`, or `font-sources/GSF-upstream.ttf` above the repo for Google Sans Flex). Otherwise it downloads that file from `raw.githubusercontent.com/google/fonts/main/ofl/`. Instancing is unchanged: Inter at optical size 14, Google Sans Flex at optical size 18 and width 100, same weights as the committed faces. The PDF and previews in this repo were built from those committed faces; do not re-run the scripts unless you mean to replace them.
 
 ## Assumptions
 

@@ -8,3 +8,4 @@ hf-cache/
 *.egg-info/
 .DS_Store
 .mplconfig/
+scripts/.font-cache/

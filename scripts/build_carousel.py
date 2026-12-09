@@ -1,10 +1,11 @@
 """Render the 6-page LinkedIn carousel PDF.
 
 The committed artifact is ``qwen_neuron_linkedin_carousel.pdf`` in the repo
-root. Regenerate it with::
+root. Regenerating it is dev-only (see ``requirements-dev.txt``)::
 
-    pip install reportlab
+    pip install -r requirements-dev.txt
     python scripts/build_carousel.py
+    python scripts/render_previews.py
 
 Pages are 1080 by 1350 points, the portrait size LinkedIn document posts
 use as a swipeable carousel. Background ``#121212``, accent ``#f97316``.

@@ -7,6 +7,7 @@ The numbers in variation C were measured on `Qwen/Qwen2.5-0.5B` in float16 with 
 Suggested link once the Space is live: the Space URL.
 Until then, the repo: https://github.com/eddieabasi/qwen-neuron-inspector
 Site: https://eddieotudor.com
+LinkedIn: https://www.linkedin.com/in/realeddiebee/
 
 ---
 
@@ -30,6 +31,7 @@ This is the hook ARENA Chapter 1 teaches you to cache, and the habit LearnMechIn
 
 Code: https://github.com/eddieabasi/qwen-neuron-inspector
 Notes: https://eddieotudor.com
+LinkedIn: https://www.linkedin.com/in/realeddiebee/
 
 The prompt I keep coming back to is "The capital of France is". Which layer do you open first?
 
@@ -81,5 +83,6 @@ The app is the exercise. ARENA Chapter 1 is the explanation of the hooks. LearnM
 
 https://github.com/eddieabasi/qwen-neuron-inspector
 https://eddieotudor.com
+https://www.linkedin.com/in/realeddiebee/
 
 #MachineLearning #MechanisticInterpretability

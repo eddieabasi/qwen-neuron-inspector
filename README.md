@@ -117,4 +117,4 @@ python scripts/render_previews.py
 - Only one inspection runs at a time. Hook registration is not safe to overlap.
 - "Most activated" means the maximum signed `hook_post` across tokens, not the largest absolute value and not the largest mean.
 
-Eddie Otudor · [@realeddiebee](https://eddieotudor.com) · [eddieotudor.com](https://eddieotudor.com)
+Eddie Otudor · [@realeddiebee](https://eddieotudor.com) · [eddieotudor.com](https://eddieotudor.com) · [LinkedIn](https://www.linkedin.com/in/realeddiebee/)

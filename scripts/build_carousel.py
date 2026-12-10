@@ -666,17 +666,22 @@ def page_cta(pdf: canvas.Canvas) -> None:
         c.drawString(left + 24, H - top - 100, url)
     page.y = top + card_h + 16
 
-    cta_h = 132
+    cta_h = 172
     page.ensure_room(cta_h)
     top = page.y
     page.round_rect(top, cta_h, ORANGE, radius=16, stroke=None)
     c.setFillColor(INK)
     c.setFont("Sans-Bold", 42)
     c.drawString(MARGIN + 30, H - top - 60, "eddieotudor.com")
+    c.linkURL("https://eddieotudor.com", (MARGIN + 30, H - top - 72, MARGIN + 30 + pdfmetrics.stringWidth("eddieotudor.com", "Sans-Bold", 42), H - top - 24), relative=0)
+    c.setFont("Sans-Semibold", 24)
+    linkedin = "linkedin.com/in/realeddiebee"
+    c.drawString(MARGIN + 30, H - top - 102, linkedin)
+    c.linkURL("https://www.linkedin.com/in/realeddiebee/", (MARGIN + 30, H - top - 110, MARGIN + 30 + pdfmetrics.stringWidth(linkedin, "Sans-Semibold", 24), H - top - 82), relative=0)
     c.setFont("Sans-Semibold", 22)
     sub = "@realeddiebee    ·    github.com/eddieabasi/qwen-neuron-inspector"
     assert pdfmetrics.stringWidth(sub, "Sans-Semibold", 22) <= CONTENT_W - 60
-    c.drawString(MARGIN + 30, H - top - 104, sub)
+    c.drawString(MARGIN + 30, H - top - 142, sub)
     page.y = top + cta_h
     page.finish()
 

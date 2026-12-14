@@ -1,0 +1,5 @@
+# Dev-only. The Hugging Face Space installs requirements.txt and does not use this file.
+# These three packages rebuild the LinkedIn carousel; they are not needed to run the app.
+reportlab
+fonttools
+pymupdf

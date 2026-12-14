@@ -1,0 +1,13 @@
+# Qwen Neuron Inspector — Hugging Face Spaces, free CPU.
+# The +cpu torch wheel stays off the multi-gigabyte CUDA build.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.15.0+cpu
+transformers==5.23.0
+transformer-lens==4.5.0
+gradio==6.33.0
+matplotlib>=3.8
+seaborn>=0.13
+pandas>=2.2
+pillow>=10.0
+numpy>=1.26

@@ -13,7 +13,7 @@ short_description: Inspect Qwen2.5-0.5B MLP neurons
 
 # Qwen Neuron Inspector
 
-A small public app for one question: which MLP neurons fire when `Qwen/Qwen2.5-0.5B` predicts the next token?
+A public app for one question: which MLP neurons fire when `Qwen/Qwen2.5-0.5B` predicts the next token?
 
 It loads the model with TransformerLens `TransformerBridge.boot_transformers` in float16 on CPU, runs the prompt, and caches only `blocks.{layer}.mlp.hook_post`. You get the next-token distribution, the top-k neurons in every layer, and a token-by-token heatmap for the layer you pick.
 
